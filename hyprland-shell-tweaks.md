@@ -190,7 +190,11 @@ To undo, remove the block from `~/.config/hypr/bindings.lua` and run
 
 - `shell.json`: clock format `"ddd d MMM HH:mm"` (stock is `"dddd HH:mm"`);
   tray has `"pinned": ["Slack_status_icon_1"]` so Slack's status icon stays
-  visible.
+  visible; dock disabled (`"dock": { "visibility": "off" }`) via
+  `omarchy dock visibility off` (`hidden` still pops the dock up when the
+  pointer hits the bottom screen edge, while `off` turns it off completely and
+  hot-reloads immediately; restore with `omarchy dock visibility hidden`,
+  `first-app`, or `always`).
 - `shell.toml` (user-added file): `[font] base-size = 12` — the global text
   size. Pairs with the ghostty decouple in
   [terminal-font-size.md](terminal-font-size.md); other terminals follow the

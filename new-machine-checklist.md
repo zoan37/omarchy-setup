@@ -95,7 +95,8 @@ wheel-speed verification. The touchpad steps below apply to the laptops.
 
 Apply the input/looknfeel/bindings/monitors edits from
 [hyprland-shell-tweaks.md](hyprland-shell-tweaks.md) (Alt/Super swap, natural
-scroll, 3-finger swipe tuning, border resize, group tab-reorder binds).
+scroll, 3-finger swipe tuning, border resize, group tab-reorder binds), and
+disable the hover-reveal dock with `omarchy dock visibility off`.
 
 **On a MacBook:** skip the Alt/Super swap, since Command is already Super, and
 keep `disable_while_typing` on. See [macbook-neo-setup.md](macbook-neo-setup.md).
