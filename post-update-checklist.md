@@ -323,11 +323,13 @@ Display menu misbehaves, re-clone and re-apply the patch from
 ## 8. Chrome theme selection — check if the administrator restriction returns
 
 If Chrome was opted out of Omarchy's forced theme, its
-`/etc/opt/chrome/policies/managed` directory should remain absent. The installed
-theme script skips missing directories, but browser reinstallation or a future
-migration can recreate it. If Chrome's theme becomes administrator-managed
-again, inspect `managed/color.json` and check `chrome://policy` before making
-changes. Backup, repair, and undo steps:
+`/etc/opt/chrome/policies/managed` path should remain absent or a symlink to
+`managed.local`. The installed theme script skips missing directories and
+symlinks, but browser reinstallation or migrations that run
+`omarchy-install-browser-extensions chrome` (such as `1794741886.sh`) recreate
+`managed` as a real directory and rewrite `color.json`. If Chrome's theme
+becomes administrator-managed again, inspect `managed/` and check
+`chrome://policy` before making changes. Backup, repair, and undo steps:
 [chrome-managed-theme.md](chrome-managed-theme.md).
 
 ## 9. SER8 quiet fan — check the DKMS build after kernel updates

@@ -52,25 +52,32 @@ Chrome** on a new tab. If the restriction remains, quit and reopen Chrome.
 
 On the [MacBook Neo](macbook-neo-setup.md) (2026-11-06) the directory also held
 `omarchy.json` (`{"DefaultBrowserSettingEnabled": false}`), which Omarchy now ships,
-so moving the whole directory would drop it. `omarchy-theme-set-browser-policy`
-skips any policy path that is a symlink (`[[ -d $policy_dir && ! -L $policy_dir ]]`),
-so `managed` can stay as a link to a directory holding only the policies to keep:
+so moving the whole directory would drop it. Newer updates (seen on the XPS 13 on
+2026-11-30 after migration `1794741886.sh`) also place `omarchy-extensions.json`
+(Omarchy's bundled CRXs) alongside an expanded `omarchy.json`.
+`omarchy-theme-set-browser-policy` and `omarchy-theme-set-browser` both skip any
+policy path that is a symlink (`[[ -d $policy_dir && ! -L $policy_dir ]]`), so
+`managed` can stay as a link to a directory holding only the non-theme policies:
 
 ```sh
 cd /etc/opt/chrome/policies
-sudo mv -T --no-clobber managed managed.omarchy-theme-backup-20261106
-sudo install -d -m755 managed.local
-sudo cp managed.omarchy-theme-backup-20261106/omarchy.json managed.local/
+sudo mv -T --no-clobber managed managed.omarchy-theme-backup-20261130
+sudo install -d -m755 -o root -g root managed.local
+sudo cp -a managed.omarchy-theme-backup-20261130/omarchy.json managed.local/
+# Copy omarchy-extensions.json (and any other non-color.json policies) too if present:
+sudo cp -a managed.omarchy-theme-backup-20261130/omarchy-extensions.json managed.local/
 sudo ln -s managed.local managed
 google-chrome-stable --refresh-platform-policy --no-startup-window
 ```
 
 The system stays on `prefer-dark`, so Chrome may stay dark until **Settings →
-Appearance → Mode** is set to Light.
+Appearance → Mode** is set to Light. On the XPS 13 (2026-11-30), Chrome restored
+per-profile colors immediately after `--refresh-platform-policy`.
 
-Whether Chrome reads the policy through the symlink, and whether the theme script
-really leaves it alone in a live theme change, are not confirmed yet. If Chrome
-doesn't follow the link, the only loss is the default-browser policy.
+Whether Chrome reads the remaining policies through the symlink, and whether the
+theme script really leaves it alone in a live theme change, are not confirmed yet.
+If Chrome doesn't follow the link, the only loss is `omarchy.json` and the bundled
+extension policy.
 
 To undo, remove the `managed` link and move the backup back to `managed`.
 
@@ -106,9 +113,13 @@ theme-switch test.
 
 This is not guaranteed to survive browser reinstallation or future Omarchy
 migrations. The installed `omarchy-install-browser` explicitly creates
-`/etc/opt/chrome/policies/managed` when setting up Chrome. If the restriction
-returns, inspect the directory and the current theme-policy script before
-reapplying the fix.
+`/etc/opt/chrome/policies/managed` when setting up Chrome, and
+`omarchy-install-browser-extensions chrome` (triggered on update by migrations
+such as `1794741886.sh`) checks `browser_policy_dir_hardened` (requiring a
+non-symlink root-owned `0755` directory) and calls `browser_policy_setup_dir` +
+`omarchy-theme-set-browser` if it fails — replacing either an absent directory or
+a symlink and rewriting `color.json`. If the restriction returns, inspect the
+directory and the current theme-policy script before reapplying the fix.
 
 ## Undo
 
